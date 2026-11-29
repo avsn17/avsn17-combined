@@ -1,6 +1,7 @@
 {
   "rewrites": [
-    { "source": "/sub1/(.*)", "destination": "/sub1/index.html" },
-    { "source": "/(.*)", "destination": "/index.html" }
+    { "source": "/dream-quest/(.*)", "destination": "/dream-quest/index.html" },
+    { "source": "/dream-quest", "destination": "/dream-quest/index.html" },
+    { "source": "/(.*)", "destination": "/dream-quest/index.html" }
   ]
 }

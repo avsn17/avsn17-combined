@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dream Quest</title>
+  <style>
+    :root {
+      --bg: #0c0f14;
+      --panel: #141922;
+      --text: #e6edf3;
+      --muted: #8b949e;
+      --accent: #58a6ff;
+      --ok: #3fb950;
+      --warn: #d29922;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--bg);
+      color: var(--text);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      display: grid;
+      place-items: center;
+      padding: 1rem;
+    }
+    .terminal {
+      width: 100%;
+      max-width: 780px;
+      background: var(--panel);
+      border: 1px solid #263041;
+      border-radius: 10px;
+      padding: 1.25rem;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
+    }
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid #263041;
+      padding-bottom: 0.75rem;
+      margin-bottom: 1rem;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+    .title { color: var(--accent); font-weight: 700; }
+    #log {
+      min-height: 300px;
+      max-height: 60vh;
+      overflow-y: auto;
+      white-space: pre-wrap;
+      line-height: 1.5;
+      margin-bottom: 1rem;
+    }
+    .cmd-line { color: var(--ok); }
+    .warn-line { color: var(--warn); }
+    .input-row {
+      display: flex;
+      gap: 0.5rem;
+      align-items: center;
+    }
+    .prompt { color: var(--ok); font-weight: 700; }
+    input {
+      flex: 1;
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid #2f3b52;
+      border-radius: 6px;
+      padding: 0.6rem 0.75rem;
+      font: inherit;
+    }
+    button {
+      background: var(--accent);
+      color: #06101c;
+      border: 0;
+      border-radius: 6px;
+      padding: 0.6rem 1rem;
+      font: inherit;
+      font-weight: 700;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div class="terminal">
+    <div class="header">
+      <span class="title">DREAM QUEST</span>
+      <span id="status">Location: Lucid Threshold | Inventory: [lantern]</span>
+    </div>
+    <div id="log"></div>
+    <form class="input-row" id="cmd-form">
+      <span class="prompt">$</span>
+      <input id="cmd-input" type="text" autocomplete="off" placeholder="Type help, look, north, east, take key, wake..." autofocus />
+      <button type="submit">Run</button>
+    </form>
+  </div>
+
+  <script>
+    const logEl = document.getElementById("log");
+    const statusEl = document.getElementById("status");
+    const formEl = document.getElementById("cmd-form");
+    const inputEl = document.getElementById("cmd-input");
+
+    const state = {
+      room: "threshold",
+      inventory: ["lantern"],
+      unlockedDoor: false
+    };
+
+    const rooms = {
+      threshold: {
+        name: "Lucid Threshold",
+        desc: "Floating stone steps drift above a starlit sea. A silver key glints to the north, and a mist gate hums to the east.",
+        exits: { north: "spire", east: "gate" },
+        items: ["key"]
+      },
+      spire: {
+        name: "Whispering Spire",
+        desc: "Glass wind-chimes echo with half-remembered melodies. Steps lead back south to the threshold.",
+        exits: { south: "threshold" },
+        items: []
+      },
+      gate: {
+        name: "Mist Gate",
+        desc: "A locked dream-door blocks the horizon. If you have the key, you can unlock it and step through.",
+        exits: { west: "threshold" },
+        items: []
+      }
+    };
+
+    function print(text, cls = "") {
+      const div = document.createElement("div");
+      if (cls) div.className = cls;
+      div.textContent = text;
+      logEl.appendChild(div);
+      logEl.scrollTop = logEl.scrollHeight;
+    }
+
+    function updateStatus() {
+      const inv = state.inventory.length ? state.inventory.join(", ") : "empty";
+      statusEl.textContent = `Location: ${rooms[state.room].name} | Inventory: [${inv}]`;
+    }
+
+    function look() {
+      const r = rooms[state.room];
+      print(`=== ${r.name} ===`, "title");
+      print(r.desc);
+      if (r.items.length) {
+        print(`You notice: ${r.items.join(", ")}`);
+      }
+      print(`Exits: ${Object.keys(r.exits).join(", ")}`);
+    }
+
+    function runCommand(raw) {
+      const cmd = raw.trim().toLowerCase();
+      if (!cmd) return;
+      print(`$ ${raw}`, "cmd-line");
+
+      if (cmd === "help") {
+        print("Commands: help, look, north, south, east, west, take <item>, unlock, wake, reset");
+        return;
+      }
+      if (cmd === "look") {
+        look();
+        return;
+      }
+      if (cmd === "reset") {
+        state.room = "threshold";
+        state.inventory = ["lantern"];
+        state.unlockedDoor = false;
+        logEl.innerHTML = "";
+        print("Dream state reset.");
+        look();
+        updateStatus();
+        return;
+      }
+      if (cmd === "wake") {
+        print("You open your eyes as morning light crosses the room. Dream Quest complete.");
+        return;
+      }
+      if (cmd.startsWith("take ")) {
+        const item = cmd.slice(5).trim();
+        const r = rooms[state.room];
+        const idx = r.items.indexOf(item);
+        if (idx === -1) {
+          print(`There is no "${item}" here.`, "warn-line");
+        } else {
+          r.items.splice(idx, 1);
+          state.inventory.push(item);
+          print(`Picked up ${item}.`);
+          updateStatus();
+        }
+        return;
+      }
+      if (cmd === "unlock") {
+        if (state.room !== "gate") {
+          print("There is nothing to unlock here.", "warn-line");
+          return;
+        }
+        if (!state.inventory.includes("key")) {
+          print("You need the key first.", "warn-line");
+          return;
+        }
+        state.unlockedDoor = true;
+        print("The silver key turns! The Mist Gate swings open into dawn.");
+        return;
+      }
+      if (["north", "south", "east", "west"].includes(cmd)) {
+        const next = rooms[state.room].exits[cmd];
+        if (!next) {
+          print(`You cannot go ${cmd} from here.`, "warn-line");
+          return;
+        }
+        state.room = next;
+        updateStatus();
+        look();
+        return;
+      }
+
+      print(`Unknown command: "${raw}". Type "help" for commands.`, "warn-line");
+    }
+
+    formEl.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const val = inputEl.value;
+      inputEl.value = "";
+      runCommand(val);
+    });
+
+    print("Welcome to Dream Quest (web terminal edition for Vercel).");
+    look();
+    updateStatus();
+  </script>
+</body>
+</html>
