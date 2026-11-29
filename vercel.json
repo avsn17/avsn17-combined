@@ -1,7 +1,7 @@
 {
+  "outputDirectory": "dist",
   "rewrites": [
-    { "source": "/dream-quest/(.*)", "destination": "/dream-quest/index.html" },
     { "source": "/dream-quest", "destination": "/dream-quest/index.html" },
-    { "source": "/(.*)", "destination": "/dream-quest/index.html" }
+    { "source": "/dream-quest/(.*)", "destination": "/dream-quest/index.html" }
   ]
 }

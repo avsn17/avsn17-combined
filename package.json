@@ -2,6 +2,6 @@
   "name": "avsn17-combined",
   "private": true,
   "scripts": {
-    "build": "rm -rf dist && mkdir -p dist/dream-quest && cp -r dream-quest/* dist/dream-quest/"
+    "build": "rm -rf dist && mkdir -p dist/dream-quest && cp dream-quest/index.html dist/index.html && cp -r dream-quest/* dist/dream-quest/"
   }
 }
