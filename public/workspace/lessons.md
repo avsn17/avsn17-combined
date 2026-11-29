@@ -10,3 +10,13 @@
 - Builder: Add structured logs, health probes, and an automated rollback trigger before shifting traffic.
 - Critic: Noisy alerts hide real failures; tie alerts to user impact and recent deploys.
 - Builder: Document runbooks and verify post-deploy metrics so on-call steps stay repeatable.
+- [patience] (patience) Practice one concrete daily micro-step and review what actually happened.
+- [courage] (courage) Practice one concrete daily micro-step and review what actually happened.
+- [plain] Practice 'plain' with one small daily step and check what actually happened.
+- [focus] Practice 'focus' with one small daily step and check what actually happened.
+- [patience] Practice 'patience' with one small daily step and check what actually happened.
+- [float] Practice 'float' with one small daily step and check what actually happened.
+- [conversation] Connect (focus,patience,float) into one small daily habit and check where friction hits.
+- [thieve] Practice 'thieve' with one small daily step and check what actually happened.
+- [conversation] Connect (focus,patience,float,thieve) into one small daily habit and check where friction hits.
+- [w] Connect (w,focus,patience,float) into one small daily habit and check where friction hits.
