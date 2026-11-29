@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Monologue Bot — Live Workspace View</title>
+  <style>
+    body { font-family: system-ui, -apple-system, sans-serif; max-width: 960px; margin: 2rem auto; padding: 0 1rem; line-height: 1.5; background: #0f172a; color: #e2e8f0; }
+    h1, h2 { color: #f8fafc; }
+    .tabs { display: flex; gap: 0.5rem; margin-bottom: 1rem; flex-wrap: wrap; }
+    button { background: #1e293b; color: #e2e8f0; border: 1px solid #334155; padding: 0.5rem 0.9rem; border-radius: 6px; cursor: pointer; }
+    button.active { background: #2563eb; border-color: #3b82f6; color: #fff; }
+    pre { background: #020617; border: 1px solid #1e293b; padding: 1rem; border-radius: 8px; overflow-x: auto; white-space: pre-wrap; word-break: break-word; }
+    .meta { color: #94a3b8; font-size: 0.9rem; margin-bottom: 1rem; }
+  </style>
+</head>
+<body>
+  <h1>Monologue Bot — Workspace Viewer</h1>
+  <div class="meta">Reading live snapshots from <code>./workspace/</code></div>
+  <div class="tabs">
+    <button class="active" data-file="./workspace/dialogue.md">Dialogue (Turns)</button>
+    <button data-file="./workspace/lessons.md">Learned Lessons</button>
+    <button data-file="./workspace/breakdown.md">Chat Breakdown</button>
+    <button data-file="./workspace/bot.log">Activity Log</button>
+  </div>
+  <pre id="viewer">Loading...</pre>
+
+  <script>
+    const viewer = document.getElementById('viewer');
+    const buttons = document.querySelectorAll('button[data-file]');
+
+    async function loadFile(path) {
+      try {
+        const res = await fetch(path + '?t=' + Date.now());
+        viewer.textContent = res.ok ? (await res.text() || '(empty)') : 'Not found: ' + path;
+      } catch (err) {
+        viewer.textContent = 'Error loading file: ' + err.message;
+      }
+    }
+
+    buttons.forEach(btn => {
+      btn.addEventListener('click', () => {
+        buttons.forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        loadFile(btn.dataset.file);
+      });
+    });
+
+    loadFile('./workspace/dialogue.md');
+  </script>
+</body>
+</html>

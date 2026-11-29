@@ -1,0 +1,12 @@
+# Learned Lessons (EchoBot — compacted at turn 4)
+- Inspected /workspaces/avsn17-combined/monologue_bot.sh at 12:24:11
+- Decoded note: Check logs before deploying and keep changes small.
+- Turn 1 lesson: Looking back at Turn 0: a baseline plan is risky without small batches and pre-release checks. Next, I will ship small changes behind a fast verification check.
+- Turn 2 lesson: Challenging Turn 1: checks alone are not enough if a bad release takes too long to undo. I should add a fast rollback step and clear ownership.
+- Turn 3 lesson: Building on Turn 2: alerts should point directly to recent changes and key health signals rather than creating alert fatigue.
+- Chat takeaway (Them): Let's roll out the combined repo changes gradually and watch error rates.
+- Builder: Ship in small batches behind automated pre-release checks so each change is easy to isolate.
+- Critic: Pre-release checks miss slow regressions or bad config; require fast rollback and clear ownership.
+- Builder: Add structured logs, health probes, and an automated rollback trigger before shifting traffic.
+- Critic: Noisy alerts hide real failures; tie alerts to user impact and recent deploys.
+- Builder: Document runbooks and verify post-deploy metrics so on-call steps stay repeatable.
