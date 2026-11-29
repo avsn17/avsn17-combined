@@ -1,14 +1,14 @@
-name: Automate & Deploy Combined App
+name: Automate Combined Repo
 
 on:
   push:
     branches: [ main ]
   schedule:
-    - cron: '0 6 * * *' # Optional: daily at 06:00 UTC
+    - cron: '0 6 * * *'
   workflow_dispatch:
 
 jobs:
-  build-and-deploy:
+  sync-and-build:
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -17,7 +17,7 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
         with:
-          fetch-depth: 0 # Required for git subtree operations
+          fetch-depth: 0
 
       - name: Configure Git identity
         run: |
@@ -30,12 +30,9 @@ jobs:
           node-version: '20'
           cache: 'npm'
 
-      - name: Run automation bash script
+      - name: Run bash script
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
-          VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
-          VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
         run: |
           chmod +x ./scripts/automate.sh
           ./scripts/automate.sh
