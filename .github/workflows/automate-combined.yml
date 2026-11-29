@@ -1,3 +1,7 @@
+cd /workspaces/avsn17-combined || exit 1
+git fetch origin -q && git reset --hard origin/main
+
+cat > .github/workflows/automate-combined.yml <<'EOF'
 name: Automate Combined Repo
 
 on:
@@ -28,7 +32,6 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: '20'
-          cache: 'npm'
 
       - name: Run bash script
         env:
@@ -36,3 +39,13 @@ jobs:
         run: |
           chmod +x ./scripts/automate.sh
           ./scripts/automate.sh
+EOF
+
+git diff --stat
+git add .github/workflows/automate-combined.yml
+git commit -m "Remove npm cache from setup-node"
+
+unset GITHUB_TOKEN GH_TOKEN
+gh auth login -h github.com -p https -w -s workflow
+gh auth setup-git
+git push
