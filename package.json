@@ -1,0 +1,7 @@
+{
+  "name": "avsn17-combined",
+  "private": true,
+  "scripts": {
+    "build": "rm -rf dist && mkdir -p dist && cp -r app-main/* dist/ && mkdir -p dist/sub1 && cp -r sub1/* dist/sub1/"
+  }
+}
