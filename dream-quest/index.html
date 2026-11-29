@@ -3,234 +3,1159 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Dream Quest</title>
+  <title>Dream Quest v2 — Kirby-Vibe Study CLI (Web)</title>
   <style>
     :root {
-      --bg: #0c0f14;
-      --panel: #141922;
-      --text: #e6edf3;
-      --muted: #8b949e;
-      --accent: #58a6ff;
-      --ok: #3fb950;
-      --warn: #d29922;
+      --bg: #0b0e17;
+      --panel: #131826;
+      --panel-2: #192033;
+      --border: #2a3552;
+      --text: #f3f6ff;
+      --muted: #9aa5c4;
+      --pink: #ff9ecf;
+      --hot-pink: #ff5ca8;
+      --gold: #ffe066;
+      --sky: #7cc6fe;
+      --mint: #7ef9c8;
+      --peach: #ffb38a;
+      --red: #ff6b8b;
     }
+
     * { box-sizing: border-box; }
+
     body {
       margin: 0;
       min-height: 100vh;
-      background: var(--bg);
+      background:
+        radial-gradient(circle at 15% 15%, rgba(255, 158, 207, 0.12), transparent 35%),
+        radial-gradient(circle at 85% 20%, rgba(124, 198, 254, 0.12), transparent 35%),
+        radial-gradient(circle at 50% 90%, rgba(126, 249, 200, 0.08), transparent 40%),
+        var(--bg);
       color: var(--text);
-      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      display: grid;
-      place-items: center;
-      padding: 1rem;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      padding: 16px;
+      display: flex;
+      justify-content: center;
     }
-    .terminal {
+
+    .app {
       width: 100%;
-      max-width: 780px;
-      background: var(--panel);
-      border: 1px solid #263041;
-      border-radius: 10px;
-      padding: 1.25rem;
-      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
+      max-width: 1060px;
+      display: grid;
+      grid-template-columns: 1fr 310px;
+      gap: 16px;
+      align-items: start;
     }
-    .header {
+
+    @media (max-width: 900px) {
+      .app { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: rgba(19, 24, 38, 0.94);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      box-shadow: 0 18px 45px rgba(0, 0, 0, 0.45);
+    }
+
+    .banner {
+      color: var(--pink);
+      font-size: 11px;
+      line-height: 1.15;
+      overflow-x: auto;
+      white-space: pre;
+      margin: 0 0 8px 0;
+    }
+
+    .tagline {
+      text-align: center;
+      color: var(--gold);
+      font-weight: 700;
+      font-size: 13px;
+      margin-bottom: 4px;
+    }
+
+    .hook {
+      text-align: center;
+      color: var(--mint);
+      font-size: 12px;
+      margin-bottom: 6px;
+    }
+
+    .identity-line {
+      text-align: center;
+      color: var(--sky);
+      font-size: 12px;
+      margin-bottom: 10px;
+    }
+
+    .hr {
+      border: 0;
+      border-top: 1px dashed rgba(255, 158, 207, 0.35);
+      margin: 10px 0;
+    }
+
+    .hud {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(155px, 1fr));
+      gap: 8px;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      font-size: 12px;
+      margin-bottom: 12px;
+    }
+
+    .hud-item strong { color: var(--gold); }
+
+    .xp-bar-wrap { margin-bottom: 12px; }
+
+    .xp-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .bar-track {
+      width: 100%;
+      height: 10px;
+      background: #0c101a;
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+
+    .bar-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--pink), var(--hot-pink), var(--gold));
+      transition: width 0.25s ease;
+    }
+
+    .quick-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    button {
+      font-family: inherit;
+      font-size: 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+      color: var(--text);
+      padding: 6px 10px;
+      cursor: pointer;
+      transition: transform 0.08s ease, border-color 0.15s ease, background 0.15s ease;
+    }
+
+    button:hover {
+      border-color: var(--pink);
+      background: #222b44;
+    }
+
+    button:active { transform: scale(0.98); }
+
+    button.primary {
+      background: linear-gradient(135deg, var(--pink), var(--hot-pink));
+      color: #130812;
+      font-weight: 700;
+      border: none;
+    }
+
+    button.mint {
+      border-color: rgba(126, 249, 200, 0.45);
+      color: var(--mint);
+    }
+
+    .terminal-log {
+      background: #090c14;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      min-height: 290px;
+      max-height: 430px;
+      overflow-y: auto;
+      font-size: 13px;
+      line-height: 1.5;
+      margin-bottom: 10px;
+    }
+
+    .line { margin: 2px 0; white-space: pre-wrap; word-break: break-word; }
+    .line-cmd { color: var(--mint); font-weight: 700; }
+    .line-ok { color: var(--mint); }
+    .line-warn { color: var(--gold); }
+    .line-err { color: var(--peach); }
+    .line-info { color: var(--sky); }
+    .line-pink { color: var(--pink); font-weight: 700; }
+    .line-dim { color: var(--muted); }
+
+    .cmd-form {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .prompt-sym {
+      color: var(--hot-pink);
+      font-weight: 700;
+      font-size: 14px;
+    }
+
+    input[type="text"], input[type="number"], select {
+      font-family: inherit;
+      font-size: 13px;
+      background: #090c14;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+    }
+
+    input[type="text"]:focus, input[type="number"]:focus, select:focus {
+      outline: none;
+      border-color: var(--pink);
+    }
+
+    .cmd-form input { flex: 1; }
+
+    .side-section {
+      margin-bottom: 14px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid rgba(42, 53, 82, 0.7);
+    }
+
+    .side-section:last-child {
+      border-bottom: 0;
+      margin-bottom: 0;
+      padding-bottom: 0;
+    }
+
+    .side-title {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--pink);
+      margin-bottom: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .garden-box {
+      background: #090c14;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px;
+      min-height: 44px;
+      font-size: 15px;
+      line-height: 1.4;
+    }
+
+    .care-pill {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      border-bottom: 1px solid #263041;
-      padding-bottom: 0.75rem;
-      margin-bottom: 1rem;
-      color: var(--muted);
-      font-size: 0.9rem;
+      font-size: 12px;
+      padding: 4px 0;
     }
-    .title { color: var(--accent); font-weight: 700; }
-    #log {
-      min-height: 300px;
-      max-height: 60vh;
-      overflow-y: auto;
-      white-space: pre-wrap;
-      line-height: 1.5;
-      margin-bottom: 1rem;
-    }
-    .cmd-line { color: var(--ok); }
-    .warn-line { color: var(--warn); }
-    .input-row {
-      display: flex;
-      gap: 0.5rem;
+
+    .due-badge { color: var(--red); font-weight: 700; }
+    .ok-badge { color: var(--mint); }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 7, 13, 0.75);
+      display: none;
       align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
     }
-    .prompt { color: var(--ok); font-weight: 700; }
-    input {
-      flex: 1;
-      background: var(--bg);
-      color: var(--text);
-      border: 1px solid #2f3b52;
-      border-radius: 6px;
-      padding: 0.6rem 0.75rem;
-      font: inherit;
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal {
+      width: 100%;
+      max-width: 560px;
+      max-height: 85vh;
+      overflow-y: auto;
+      background: var(--panel);
+      border: 1px solid var(--pink);
+      border-radius: 14px;
+      padding: 18px;
     }
-    button {
-      background: var(--accent);
-      color: #06101c;
-      border: 0;
-      border-radius: 6px;
-      padding: 0.6rem 1rem;
-      font: inherit;
-      font-weight: 700;
-      cursor: pointer;
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
     }
+
+    .modal-title { font-weight: 700; color: var(--gold); font-size: 15px; }
+
+    .shop-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      margin-bottom: 8px;
+      font-size: 12px;
+    }
+
+    .badge-chip {
+      display: inline-block;
+      background: rgba(255, 158, 207, 0.14);
+      border: 1px solid rgba(255, 158, 207, 0.35);
+      color: var(--pink);
+      border-radius: 999px;
+      padding: 2px 8px;
+      font-size: 11px;
+      margin: 2px 2px 0 0;
+    }
+
+    .timer-banner {
+      display: none;
+      background: rgba(255, 224, 102, 0.1);
+      border: 1px solid var(--gold);
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-bottom: 10px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 13px;
+    }
+
+    .timer-banner.active { display: flex; }
   </style>
 </head>
 <body>
-  <div class="terminal">
-    <div class="header">
-      <span class="title">DREAM QUEST</span>
-      <span id="status">Location: Lucid Threshold | Inventory: [lantern]</span>
+  <div class="app">
+    <main class="card">
+      <pre class="banner">    ____                            ____                  __ 
+   / __ \________  ____ _____ ___  / __ \__  _____  _____/ /_
+  / / / / ___/ _ \/ __ `/ __ `__ \/ / / / / / / _ \/ ___/ __/
+ / /_/ / /  /  __/ /_/ / / / / / / /_/ / /_/ /  __(__  ) /_  
+/_____/_/   \___/\__,_/_/ /_/ /_/\___\_\__,_/\___/____/\__/  </pre>
+      <div class="tagline">(っ^‿^)っ  ✦ DREAM LAND [VERCEL WEB] • POYO! ✦  <(^‿^&lt;)</div>
+      <div class="hook" id="hype-quote"></div>
+      <div class="identity-line" id="identity-line"></div>
+      <hr class="hr" />
+
+      <div class="hud" id="hud"></div>
+
+      <div class="xp-bar-wrap">
+        <div class="xp-meta">
+          <span id="level-label">Level 1 • Puffball Novice</span>
+          <span id="xp-progress-label">0 / 100 SP to next level</span>
+        </div>
+        <div class="bar-track">
+          <div class="bar-fill" id="xp-bar"></div>
+        </div>
+      </div>
+
+      <div class="timer-banner" id="timer-banner">
+        <div>
+          <strong id="timer-label">Focus Sprint</strong> — <span id="timer-clock">00:00</span> left
+        </div>
+        <div style="display:flex;gap:6px;">
+          <button type="button" class="mint" id="btn-complete-timer">Finish Now</button>
+          <button type="button" id="btn-cancel-timer">Cancel</button>
+        </div>
+      </div>
+
+      <div class="quick-actions">
+        <button type="button" class="primary" onclick="startSprint(15)">⚡ 15m Sprint</button>
+        <button type="button" onclick="startSprint(25)">🍅 25m Pomodoro</button>
+        <button type="button" onclick="openFlashcards()">🧠 Flashcards</button>
+        <button type="button" onclick="openShop()">🛍 Shop</button>
+        <button type="button" class="mint" onclick="openCare()">💧 Care Center</button>
+        <button type="button" onclick="encourageFriend()">💖 AI Friend</button>
+        <button type="button" onclick="playVictorySound(true)">♫ Victory Jingle</button>
+        <button type="button" onclick="openProfileModal()">⚙ Profile</button>
+      </div>
+
+      <div class="terminal-log" id="log"></div>
+
+      <form class="cmd-form" id="cmd-form">
+        <span class="prompt-sym">$</span>
+        <input
+          id="cmd-input"
+          type="text"
+          autocomplete="off"
+          placeholder="Type help, sprint 15, cards, shop, care, friend, status, clear..."
+        />
+        <button type="submit" class="primary">Run</button>
+      </form>
+    </main>
+
+    <aside class="card">
+      <div class="side-section">
+        <div class="side-title">📜 Daily Quests</div>
+        <div id="quests-box" style="font-size:12px;line-height:1.6;"></div>
+      </div>
+
+      <div class="side-section">
+        <div class="side-title">🌳 Dream Garden (<span id="tree-count">0</span>)</div>
+        <div class="garden-box" id="garden-box"></div>
+        <div style="font-size:11px;color:var(--muted);margin-top:6px;" id="milestone-text"></div>
+      </div>
+
+      <div class="side-section">
+        <div class="side-title">⏰ Care Reminders</div>
+        <div id="care-side-box"></div>
+        <div style="margin-top:6px;display:flex;gap:6px;flex-wrap:wrap;">
+          <button type="button" class="mint" onclick="logCare('eyes')">👀 Eye Done</button>
+          <button type="button" class="mint" onclick="logCare('water')">💧 Water</button>
+          <button type="button" class="mint" onclick="logCare('move')">🧘 Move</button>
+        </div>
+      </div>
+
+      <div class="side-section">
+        <div class="side-title">🏅 Badges & Gadgets</div>
+        <div id="badges-box" style="margin-bottom:6px;"></div>
+        <div id="gadgets-box" style="font-size:12px;color:var(--sky);"></div>
+      </div>
+    </aside>
+  </div>
+
+  <div class="modal-backdrop" id="modal-backdrop">
+    <div class="modal">
+      <div class="modal-header">
+        <span class="modal-title" id="modal-title">Modal</span>
+        <button type="button" onclick="closeModal()">✕ Close</button>
+      </div>
+      <div id="modal-body"></div>
     </div>
-    <div id="log"></div>
-    <form class="input-row" id="cmd-form">
-      <span class="prompt">$</span>
-      <input id="cmd-input" type="text" autocomplete="off" placeholder="Type help, look, north, east, take key, wake..." autofocus />
-      <button type="submit">Run</button>
-    </form>
   </div>
 
   <script>
-    const logEl = document.getElementById("log");
-    const statusEl = document.getElementById("status");
-    const formEl = document.getElementById("cmd-form");
-    const inputEl = document.getElementById("cmd-input");
+    const PERSUASION_HOOKS = [
+      "Commitment: you decided to show up. Honor your word to yourself! ★",
+      "Identity: every finished sprint is evidence of who you are becoming. ✨",
+      "Peak-End: finish this block strong; the ending is what you'll remember! 🌟",
+      "Goal-Gradient: the closer the milestone, the faster your drive kicks in! 🚀",
+      "Loss-Aversion (gentle): one tiny rep protects your streak. Freezes have your back! 💖",
+      "Variable Reward: any completed quest can trigger a surge. Odds are disclosed in the shop! 🎉",
+      "Implementation Intention: 'If X, then I will Y' plans beat vague goals! 🗺",
+      "Spacing Effect: reviews spread across days beat cramming. Trust the gaps! 🧠"
+    ];
 
-    const state = {
-      room: "threshold",
-      inventory: ["lantern"],
-      unlockedDoor: false
-    };
+    const MICRO_CHEERS = [
+      "Poyo!! Commitment honored. Your identity just leveled up! ★",
+      "Clean completion loop. Your brain loves that! ✨",
+      "Peak-end victory locked in! Keep riding that Warp Star! 💫",
+      "Momentum compounds. Each rep makes the next one easier! 🔥",
+      "You beat your own standard. That's the only benchmark that matters! 🌟"
+    ];
 
-    const rooms = {
-      threshold: {
-        name: "Lucid Threshold",
-        desc: "Floating stone steps drift above a starlit sea. A silver key glints to the north, and a mist gate hums to the east.",
-        exits: { north: "spire", east: "gate" },
-        items: ["key"]
-      },
-      spire: {
-        name: "Whispering Spire",
-        desc: "Glass wind-chimes echo with half-remembered melodies. Steps lead back south to the threshold.",
-        exits: { south: "threshold" },
-        items: []
-      },
-      gate: {
-        name: "Mist Gate",
-        desc: "A locked dream-door blocks the horizon. If you have the key, you can unlock it and step through.",
-        exits: { west: "threshold" },
-        items: []
+    const DEFAULT_CARDS = [
+      { q: "Git command to create and switch to a new branch?", a: "git checkout -b (or git switch -c)" },
+      { q: "HTTP status code for Not Found?", a: "404" },
+      { q: "Big-O average lookup time for a hash table?", a: "O(1)" },
+      { q: "Linux command to search text using regex?", a: "grep" },
+      { q: "Port number commonly used for HTTPS?", a: "443" },
+      { q: "Vercel directory where build output is collected?", a: ".vercel/output or configured outputDirectory (e.g. dist)" }
+    ];
+
+    const STORAGE_KEY = "dream_quest_v2_state_v1";
+
+    function todayStr() {
+      return new Date().toISOString().slice(0, 10);
+    }
+
+    function defaultState() {
+      return {
+        username: "kirby_star",
+        identity: "shows up for my future self",
+        xp: 20,
+        streak: 0,
+        bestStreak: 0,
+        sessions: 0,
+        totalMins: 0,
+        cardsMastered: 0,
+        winsCleared: 0,
+        combo: 1,
+        freezes: 0,
+        breaksTaken: 0,
+        trees: 0,
+        dayKey: todayStr(),
+        qMins: 0,
+        qCards: 0,
+        qBreaks: 0,
+        qClaimed: 0,
+        lastDay: "",
+        lastTopic: "None yet",
+        lastMood: "Energized",
+        gadgets: [],
+        care: {
+          enabled: true,
+          eyeMin: 20,
+          waterMin: 45,
+          moveMin: 50,
+          lastEyes: Date.now(),
+          lastWater: Date.now(),
+          lastMove: Date.now()
+        },
+        cards: DEFAULT_CARDS.map((c, idx) => ({ id: idx + 1, q: c.q, a: c.a, reps: 0 })),
+        history: []
+      };
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return defaultState();
+        const parsed = JSON.parse(raw);
+        const base = defaultState();
+        const merged = {
+          ...base,
+          ...parsed,
+          care: { ...base.care, ...(parsed.care || {}) },
+          cards: Array.isArray(parsed.cards) && parsed.cards.length ? parsed.cards : base.cards,
+          gadgets: Array.isArray(parsed.gadgets) ? parsed.gadgets : [],
+          history: Array.isArray(parsed.history) ? parsed.history : []
+        };
+        if (merged.dayKey !== todayStr()) {
+          merged.dayKey = todayStr();
+          merged.qMins = 0;
+          merged.qCards = 0;
+          merged.qBreaks = 0;
+          merged.qClaimed = 0;
+          merged.combo = 1;
+        }
+        return merged;
+      } catch {
+        return defaultState();
       }
-    };
+    }
 
-    function print(text, cls = "") {
+    let state = loadState();
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      renderAll();
+    }
+
+    function calcLevel(xp) {
+      return Math.floor(Math.max(0, xp) / 100) + 1;
+    }
+
+    function calcRank(lvl) {
+      if (lvl >= 20) return "Star Rod Champion";
+      if (lvl >= 15) return "Ultra Sword Hero";
+      if (lvl >= 10) return "Mirror Mage";
+      if (lvl >= 6) return "Fighter Kirby";
+      if (lvl >= 3) return "Beam Apprentice";
+      return "Puffball Novice";
+    }
+
+    function hasGadget(id) {
+      return state.gadgets.includes(id);
+    }
+
+    function logLine(text, cls = "") {
+      const logEl = document.getElementById("log");
       const div = document.createElement("div");
-      if (cls) div.className = cls;
+      div.className = `line ${cls}`.trim();
       div.textContent = text;
       logEl.appendChild(div);
       logEl.scrollTop = logEl.scrollHeight;
     }
 
-    function updateStatus() {
-      const inv = state.inventory.length ? state.inventory.join(", ") : "empty";
-      statusEl.textContent = `Location: ${rooms[state.room].name} | Inventory: [${inv}]`;
+    function addXpRaw(amount) {
+      const oldLvl = calcLevel(state.xp);
+      state.xp += amount;
+      const newLvl = calcLevel(state.xp);
+      if (newLvl > oldLvl) {
+        logLine(`🎉 NEW COPY ABILITY UNLOCKED! LEVEL ${newLvl}: ${calcRank(newLvl)}!`, "line-pink");
+        playVictorySound(false);
+      }
     }
 
-    function look() {
-      const r = rooms[state.room];
-      print(`=== ${r.name} ===`, "title");
-      print(r.desc);
-      if (r.items.length) {
-        print(`You notice: ${r.items.join(", ")}`);
+    function awardXp(base) {
+      const surgeOdds = hasGadget("lucky_clover") ? 0.5 : 0.25;
+      const surgeBonus = Math.random() < surgeOdds ? 20 : 0;
+      let gadgetFlat = 0;
+      if (hasGadget("turbo_warp")) gadgetFlat += 10;
+      if (hasGadget("sparkle_crown")) gadgetFlat += 15;
+      const earned = (base + surgeBonus + gadgetFlat) * state.combo;
+
+      if (surgeBonus > 0) {
+        logLine(`★ LUCKY SURGE (+${surgeBonus}) + gadgets (+${gadgetFlat}) -> +${earned} SP (${state.combo}x combo)!`, "line-ok");
+      } else if (gadgetFlat > 0 || state.combo > 1) {
+        logLine(`★ +${earned} Star Points (gadgets +${gadgetFlat}, ${state.combo}x combo)!`, "line-ok");
+      } else {
+        logLine(`★ +${earned} Star Points collected!`, "line-ok");
       }
-      print(`Exits: ${Object.keys(r.exits).join(", ")}`);
+      addXpRaw(earned);
+      if (state.combo < 5) state.combo += 1;
+    }
+
+    function bumpStreak() {
+      const t = todayStr();
+      if (state.lastDay === t) return;
+      if (!state.lastDay) {
+        state.streak = 1;
+      } else {
+        const d1 = new Date(state.lastDay + "T00:00:00Z").getTime();
+        const d2 = new Date(t + "T00:00:00Z").getTime();
+        const diffDays = Math.round((d2 - d1) / 86400000);
+        if (diffDays === 1) {
+          state.streak += 1;
+        } else if (diffDays > 1) {
+          const missed = diffDays - 1;
+          if (state.freezes >= missed) {
+            state.freezes -= missed;
+            state.streak += 1;
+            logLine(`🧊 ${missed} Streak Freeze(s) protected your streak!`, "line-info");
+          } else {
+            state.streak = 1;
+            logLine(`☁ Fresh start today. Best streak (${state.bestStreak}) preserved!`, "line-info");
+          }
+        }
+      }
+      state.lastDay = t;
+      if (state.streak > state.bestStreak) state.bestStreak = state.streak;
+      if (state.streak > 0 && state.streak % 7 === 0 && state.freezes < 2) {
+        state.freezes += 1;
+        logLine("🧊 7-day milestone! You earned a Streak Freeze!", "line-ok");
+      }
+    }
+
+    function checkDailyChest() {
+      if (state.qClaimed === 0 && state.qMins >= 25 && state.qCards >= 10 && state.qBreaks >= 2) {
+        state.qClaimed = 1;
+        const bonus = 40 + Math.floor(Math.random() * 41);
+        addXpRaw(bonus);
+        logLine(`🎉 DAILY QUESTS CLEARED — CHEST OPENED! +${bonus} SP bonus!`, "line-pink");
+        playVictorySound(false);
+      }
+    }
+
+    function playVictorySound(announce = true) {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const notes = [523.25, 659.25, 783.99, 1046.5, 783.99, 1046.5];
+        notes.forEach((freq, idx) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = "triangle";
+          osc.frequency.value = freq;
+          const start = ctx.currentTime + idx * 0.11;
+          gain.gain.setValueAtTime(0.08, start);
+          gain.gain.exponentialRampToValueAtTime(0.001, start + 0.22);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(start);
+          osc.stop(start + 0.24);
+        });
+        if (announce) {
+          logLine("♫ Poyo Victory Dance played!", "line-info");
+        }
+      } catch {
+        if (announce) logLine("♫ Victory spirit 100% (audio blocked by browser).", "line-warn");
+      }
+    }
+
+    let timerInterval = null;
+    let activeTimer = null;
+
+    function stopTimer(completed) {
+      if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+      }
+      document.getElementById("timer-banner").classList.remove("active");
+      if (!activeTimer) return;
+
+      const { mins, topic, totalSec, remSec } = activeTimer;
+      const elapsedSec = totalSec - remSec;
+      const creditedMins = completed ? mins : Math.max(1, Math.floor(elapsedSec / 60));
+      activeTimer = null;
+
+      if (completed || elapsedSec >= 30) {
+        bumpStreak();
+        state.sessions += 1;
+        state.totalMins += creditedMins;
+        state.qMins += creditedMins;
+        state.trees += 1;
+        state.lastTopic = topic;
+        const cheer = MICRO_CHEERS[Math.floor(Math.random() * MICRO_CHEERS.length)];
+        logLine(`🎉 Sprint complete on "${topic}" (${creditedMins}m)! +1 tree planted in Dream Garden.`, "line-pink");
+        logLine(`   ${cheer}`, "line-ok");
+        awardXp(creditedMins * 2 + 10);
+        checkDailyChest();
+        saveState();
+        playVictorySound(false);
+      } else {
+        logLine("✿ Sprint cancelled before 30s — no worries, try again whenever ready!", "line-warn");
+      }
+    }
+
+    function startSprint(mins = 15, topic = "Dream Study Block") {
+      if (activeTimer) {
+        logLine("✦ A sprint is already running! Finish or cancel it first.", "line-warn");
+        return;
+      }
+      const clampedMins = Math.max(1, Math.min(180, Number(mins) || 15));
+      activeTimer = {
+        mins: clampedMins,
+        topic,
+        totalSec: clampedMins * 60,
+        remSec: clampedMins * 60
+      };
+      document.getElementById("timer-banner").classList.add("active");
+      document.getElementById("timer-label").textContent = `⚡ ${clampedMins}m Sprint (${topic})`;
+      updateTimerClock();
+      logLine(`⚡ Started ${clampedMins}-minute sprint on "${topic}".`, "line-info");
+
+      timerInterval = setInterval(() => {
+        if (!activeTimer) return;
+        activeTimer.remSec -= 1;
+        updateTimerClock();
+        if (activeTimer.remSec <= 0) {
+          stopTimer(true);
+        }
+      }, 1000);
+    }
+
+    function updateTimerClock() {
+      if (!activeTimer) return;
+      const m = Math.floor(activeTimer.remSec / 60);
+      const s = activeTimer.remSec % 60;
+      document.getElementById("timer-clock").textContent =
+        `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+    }
+
+    document.getElementById("btn-complete-timer").addEventListener("click", () => stopTimer(true));
+    document.getElementById("btn-cancel-timer").addEventListener("click", () => stopTimer(false));
+
+    function careRemainingMin(kind) {
+      if (!state.care.enabled) return 999;
+      const now = Date.now();
+      if (kind === "eyes") return Math.floor((state.care.lastEyes + state.care.eyeMin * 60000 - now) / 60000);
+      if (kind === "water") return Math.floor((state.care.lastWater + state.care.waterMin * 60000 - now) / 60000);
+      return Math.floor((state.care.lastMove + state.care.moveMin * 60000 - now) / 60000);
+    }
+
+    function logCare(kind) {
+      const now = Date.now();
+      let label = "👀 Eye break";
+      if (kind === "eyes") { state.care.lastEyes = now; label = "👀 Eye break (20-20-20)"; }
+      if (kind === "water") { state.care.lastWater = now; label = "💧 Hydration"; }
+      if (kind === "move") { state.care.lastMove = now; label = "🧘 Movement break"; }
+      bumpStreak();
+      state.breaksTaken += 1;
+      state.qBreaks += 1;
+      addXpRaw(5);
+      logLine(`★ ${label} logged (+5 SP)! Future you says thanks!`, "line-ok");
+      checkDailyChest();
+      saveState();
+    }
+
+    function openCare() {
+      const eyeR = careRemainingMin("eyes");
+      const watR = careRemainingMin("water");
+      const movR = careRemainingMin("move");
+      openModal("💧 Care Center — Eyes, Body & Water", `
+        <p style="font-size:12px;color:var(--muted);margin-top:0;">
+          Each break grants +5 SP and counts toward your daily Care quest.
+        </p>
+        <div class="shop-item">
+          <div>
+            <strong>👀 Eye Reset (20-20-20)</strong><br/>
+            <span style="color:var(--muted);">Look 20 ft away for 20s • Status: ${eyeR <= 0 ? "DUE NOW" : `in ${eyeR}m`}</span>
+          </div>
+          <button type="button" class="mint" onclick="logCare('eyes');openCare();">Done (+5 SP)</button>
+        </div>
+        <div class="shop-item">
+          <div>
+            <strong>💧 Hydration Check</strong><br/>
+            <span style="color:var(--muted);">Take a few sips of water • Status: ${watR <= 0 ? "DUE NOW" : `in ${watR}m`}</span>
+          </div>
+          <button type="button" class="mint" onclick="logCare('water');openCare();">Done (+5 SP)</button>
+        </div>
+        <div class="shop-item">
+          <div>
+            <strong>🧘 Movement & Stretch</strong><br/>
+            <span style="color:var(--muted);">Stand, roll shoulders, stretch wrists • Status: ${movR <= 0 ? "DUE NOW" : `in ${movR}m`}</span>
+          </div>
+          <button type="button" class="mint" onclick="logCare('move');openCare();">Done (+5 SP)</button>
+        </div>
+      `);
+    }
+
+    function openShop() {
+      openModal(`🛍 Gadget Shop & Reward Vault [Balance: ${state.xp} SP]`, `
+        <div class="shop-item">
+          <div>
+            <strong>🚀 Turbo Warp Thrusters (80 SP)</strong><br/>
+            <span style="color:var(--muted);">+10 SP on every quest/sprint award</span>
+          </div>
+          ${hasGadget("turbo_warp")
+            ? `<span style="color:var(--mint);">OWNED</span>`
+            : `<button type="button" class="primary" onclick="buyGadget('turbo_warp',80,'Turbo Warp Thrusters')">Buy</button>`}
+        </div>
+        <div class="shop-item">
+          <div>
+            <strong>🍀 Lucky Star Clover (100 SP)</strong><br/>
+            <span style="color:var(--muted);">Lucky Surge (+20 SP) odds 25% → 50%</span>
+          </div>
+          ${hasGadget("lucky_clover")
+            ? `<span style="color:var(--mint);">OWNED</span>`
+            : `<button type="button" class="primary" onclick="buyGadget('lucky_clover',100,'Lucky Star Clover')">Buy</button>`}
+        </div>
+        <div class="shop-item">
+          <div>
+            <strong>🧊 Streak Freeze (120 SP)</strong><br/>
+            <span style="color:var(--muted);">Protects 1 missed day (Holding ${state.freezes}/2)</span>
+          </div>
+          <button type="button" class="primary" onclick="buyFreeze()">Buy</button>
+        </div>
+        <div class="shop-item">
+          <div>
+            <strong>👑 Sparkle Crown (200 SP)</strong><br/>
+            <span style="color:var(--muted);">+15 SP on every quest/sprint award</span>
+          </div>
+          ${hasGadget("sparkle_crown")
+            ? `<span style="color:var(--mint);">OWNED</span>`
+            : `<button type="button" class="primary" onclick="buyGadget('sparkle_crown',200,'Sparkle Crown')">Buy</button>`}
+        </div>
+        <div class="shop-item">
+          <div>
+            <strong>☕ Guilt-Free Treat / Snack Break (60 SP)</strong><br/>
+            <span style="color:var(--muted);">Celebrate your consistency & play victory jingle</span>
+          </div>
+          <button type="button" class="mint" onclick="claimTreat('Cozy Treat Break',60)">Claim</button>
+        </div>
+      `);
+    }
+
+    function buyGadget(id, cost, name) {
+      if (hasGadget(id)) return;
+      if (state.xp < cost) {
+        logLine(`✿ Need ${cost} SP for ${name} (you have ${state.xp} SP).`, "line-err");
+        return;
+      }
+      state.xp -= cost;
+      state.gadgets.push(id);
+      logLine(`🎉 UNLOCKED GADGET: ${name}!`, "line-pink");
+      saveState();
+      openShop();
+    }
+
+    function buyFreeze() {
+      if (state.freezes >= 2) {
+        logLine("✦ Max 2 Streak Freezes held!", "line-warn");
+        return;
+      }
+      if (state.xp < 120) {
+        logLine(`✿ Need 120 SP for a Streak Freeze (you have ${state.xp} SP).`, "line-err");
+        return;
+      }
+      state.xp -= 120;
+      state.freezes += 1;
+      logLine(`🧊 Streak Freeze purchased (${state.freezes}/2 ready)!`, "line-ok");
+      saveState();
+      openShop();
+    }
+
+    function claimTreat(label, cost) {
+      if (state.xp < cost) {
+        logLine(`✿ Need ${cost} SP for ${label} (you have ${state.xp} SP).`, "line-err");
+        return;
+      }
+      state.xp -= cost;
+      state.winsCleared += 1;
+      logLine(`🎉 REWARD CLAIMED: ${label}! Enjoy it guilt-free, ${state.username}!`, "line-pink");
+      saveState();
+      playVictorySound(false);
+      openShop();
+    }
+
+    let currentCardIdx = 0;
+
+    function openFlashcards() {
+      const card = state.cards[currentCardIdx % state.cards.length];
+      openModal("🧠 Dream Deck Flashcards", `
+        <div style="background:var(--panel-2);border:1px solid var(--border);border-radius:10px;padding:14px;margin-bottom:12px;">
+          <div style="font-size:11px;color:var(--muted);margin-bottom:6px;">
+            Card #${card.id} • Mastered count on card: ${card.reps}
+          </div>
+          <div style="font-size:14px;font-weight:700;color:var(--gold);margin-bottom:10px;">${escapeHtml(card.q)}</div>
+          <div id="card-answer" style="display:none;color:var(--mint);border-top:1px dashed var(--border);padding-top:10px;">
+            ${escapeHtml(card.a)}
+          </div>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;">
+          <button type="button" onclick="revealCard()">👁 Show Answer</button>
+          <button type="button" class="primary" onclick="gradeCard(true)">★ Got It (+8 SP)</button>
+          <button type="button" onclick="gradeCard(false)">↻ Review Again</button>
+        </div>
+        <form onsubmit="addCustomCard(event)" style="display:flex;flex-direction:column;gap:8px;border-top:1px solid var(--border);padding-top:12px;">
+          <strong style="font-size:12px;color:var(--pink);">+ Add Custom Card</strong>
+          <input type="text" id="new-card-q" placeholder="Question / prompt..." required />
+          <input type="text" id="new-card-a" placeholder="Answer..." required />
+          <button type="submit" class="mint">Save Card</button>
+        </form>
+      `);
+    }
+
+    function revealCard() {
+      const el = document.getElementById("card-answer");
+      if (el) el.style.display = "block";
+    }
+
+    function gradeCard(knewIt) {
+      const card = state.cards[currentCardIdx % state.cards.length];
+      bumpStreak();
+      state.qCards += 1;
+      if (knewIt) {
+        card.reps += 1;
+        state.cardsMastered += 1;
+        awardXp(8);
+        checkDailyChest();
+      } else {
+        logLine(`☁ Marked "${card.q}" for another pass soon.`, "line-info");
+      }
+      currentCardIdx = (currentCardIdx + 1) % state.cards.length;
+      saveState();
+      openFlashcards();
+    }
+
+    function addCustomCard(e) {
+      e.preventDefault();
+      const q = document.getElementById("new-card-q").value.trim();
+      const a = document.getElementById("new-card-a").value.trim();
+      if (!q || !a) return;
+      state.cards.push({ id: state.cards.length + 1, q, a, reps: 0 });
+      logLine(`★ Added new card: "${q}"`, "line-ok");
+      saveState();
+      openFlashcards();
+    }
+
+    function encourageFriend(promptText = "") {
+      const lvl = calcLevel(state.xp);
+      const rank = calcRank(lvl);
+      const p = promptText.toLowerCase();
+      let msg = "";
+      if (p.includes("plan") || p.includes("next") || p.includes("schedule")) {
+        msg = `Hey ${state.username}! You have ${state.sessions} sessions, ${state.totalMins} focused mins, and a ${state.streak}-day streak. Pick a 15-minute sprint next and decide your exact start cue! ★`;
+      } else if (p.includes("stuck") || p.includes("tired") || p.includes("overwhelm")) {
+        msg = `I'm right here with you, ${state.username}! Level ${lvl} (${rank}) took real effort. Take a 2-minute care break (water + stretch + eyes off-screen), then try a tiny 5-minute rep on "${state.lastTopic}".`;
+      } else {
+        msg = `So proud of you, ${state.username}! ${state.sessions} sessions, ${state.totalMins} mins, ${state.xp} SP. You keep showing up as someone who ${state.identity}. Poyo! ★`;
+      }
+      logLine(`💖 Dream Friend: ${msg}`, "line-pink");
+    }
+
+    function openProfileModal() {
+      openModal("⚙ Hero Profile & Identity", `
+        <form onsubmit="saveProfileModal(event)" style="display:flex;flex-direction:column;gap:10px;">
+          <label style="font-size:12px;color:var(--muted);">
+            Username
+            <input type="text" id="prof-user" value="${escapeAttr(state.username)}" style="width:100%;margin-top:4px;" />
+          </label>
+          <label style="font-size:12px;color:var(--muted);">
+            Identity statement ("I am someone who ...")
+            <input type="text" id="prof-id" value="${escapeAttr(state.identity)}" style="width:100%;margin-top:4px;" />
+          </label>
+          <div style="display:flex;gap:8px;margin-top:6px;">
+            <button type="submit" class="primary">Save Profile</button>
+            <button type="button" onclick="resetDemoData()">Reset Progress</button>
+          </div>
+        </form>
+      `);
+    }
+
+    function saveProfileModal(e) {
+      e.preventDefault();
+      const u = document.getElementById("prof-user").value.trim().replace(/[^a-zA-Z0-9_-]/g, "_");
+      const id = document.getElementById("prof-id").value.trim();
+      if (u) state.username = u;
+      if (id) state.identity = id;
+      logLine(`★ Profile updated for ${state.username}!`, "line-ok");
+      saveState();
+      closeModal();
+    }
+
+    function resetDemoData() {
+      state = defaultState();
+      saveState();
+      closeModal();
+      logLine("☁ Progress reset to fresh Dream Land state.", "line-info");
+    }
+
+    function openModal(title, html) {
+      document.getElementById("modal-title").textContent = title;
+      document.getElementById("modal-body").innerHTML = html;
+      document.getElementById("modal-backdrop").classList.add("open");
+    }
+
+    function closeModal() {
+      document.getElementById("modal-backdrop").classList.remove("open");
+    }
+
+    function escapeHtml(s) {
+      return String(s).replace(/[&<>"']/g, (m) => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[m]));
+    }
+
+    function escapeAttr(s) {
+      return escapeHtml(s);
     }
 
     function runCommand(raw) {
-      const cmd = raw.trim().toLowerCase();
-      if (!cmd) return;
-      print(`$ ${raw}`, "cmd-line");
+      const trimmed = raw.trim();
+      if (!trimmed) return;
+      logLine(`$ ${trimmed}`, "line-cmd");
+      const parts = trimmed.split(/\s+/);
+      const cmd = parts[0].toLowerCase();
+      const arg = parts.slice(1).join(" ");
 
       if (cmd === "help") {
-        print("Commands: help, look, north, south, east, west, take <item>, unlock, wake, reset");
-        return;
+        logLine("Commands: help, status, sprint [mins] [topic], cards, shop, care, friend [msg], jingle, profile, clear", "line-info");
+      } else if (cmd === "status") {
+        const lvl = calcLevel(state.xp);
+        logLine(`Hero: ${state.username} | Lv.${lvl} (${calcRank(lvl)}) | SP: ${state.xp} | Streak: ${state.streak}d | Sessions: ${state.sessions} (${state.totalMins}m)`, "line-info");
+      } else if (cmd === "sprint") {
+        const m = /^\d+$/.test(parts[1] || "") ? parseInt(parts[1], 10) : 15;
+        const topic = /^\d+$/.test(parts[1] || "") ? (parts.slice(2).join(" ") || "Dream Study Block") : (arg || "Dream Study Block");
+        startSprint(m, topic);
+      } else if (cmd === "cards") {
+        openFlashcards();
+      } else if (cmd === "shop") {
+        openShop();
+      } else if (cmd === "care") {
+        openCare();
+      } else if (cmd === "friend") {
+        encourageFriend(arg);
+      } else if (cmd === "jingle") {
+        playVictorySound(true);
+      } else if (cmd === "profile") {
+        openProfileModal();
+      } else if (cmd === "clear") {
+        document.getElementById("log").innerHTML = "";
+      } else {
+        logLine(`Unknown command "${cmd}". Type "help" for available commands.`, "line-warn");
       }
-      if (cmd === "look") {
-        look();
-        return;
-      }
-      if (cmd === "reset") {
-        state.room = "threshold";
-        state.inventory = ["lantern"];
-        state.unlockedDoor = false;
-        logEl.innerHTML = "";
-        print("Dream state reset.");
-        look();
-        updateStatus();
-        return;
-      }
-      if (cmd === "wake") {
-        print("You open your eyes as morning light crosses the room. Dream Quest complete.");
-        return;
-      }
-      if (cmd.startsWith("take ")) {
-        const item = cmd.slice(5).trim();
-        const r = rooms[state.room];
-        const idx = r.items.indexOf(item);
-        if (idx === -1) {
-          print(`There is no "${item}" here.`, "warn-line");
-        } else {
-          r.items.splice(idx, 1);
-          state.inventory.push(item);
-          print(`Picked up ${item}.`);
-          updateStatus();
-        }
-        return;
-      }
-      if (cmd === "unlock") {
-        if (state.room !== "gate") {
-          print("There is nothing to unlock here.", "warn-line");
-          return;
-        }
-        if (!state.inventory.includes("key")) {
-          print("You need the key first.", "warn-line");
-          return;
-        }
-        state.unlockedDoor = true;
-        print("The silver key turns! The Mist Gate swings open into dawn.");
-        return;
-      }
-      if (["north", "south", "east", "west"].includes(cmd)) {
-        const next = rooms[state.room].exits[cmd];
-        if (!next) {
-          print(`You cannot go ${cmd} from here.`, "warn-line");
-          return;
-        }
-        state.room = next;
-        updateStatus();
-        look();
-        return;
-      }
-
-      print(`Unknown command: "${raw}". Type "help" for commands.`, "warn-line");
     }
 
-    formEl.addEventListener("submit", (e) => {
+    function renderAll() {
+      const lvl = calcLevel(state.xp);
+      const rank = calcRank(lvl);
+      const intoLvl = state.xp % 100;
+      const pct = Math.min(100, Math.max(0, intoLvl));
+
+      document.getElementById("hype-quote").textContent =
+        PERSUASION_HOOKS[Math.floor(Math.random() * PERSUASION_HOOKS.length)];
+      document.getElementById("identity-line").textContent =
+        `I am someone who ${state.identity}.`;
+
+      document.getElementById("hud").innerHTML = `
+        <div class="hud-item">Hero: <strong>${escapeHtml(state.username)}</strong></div>
+        <div class="hud-item">Star Points: <strong>${state.xp} SP</strong></div>
+        <div class="hud-item">Streak: <strong>${state.streak}d</strong> (Best ${state.bestStreak}d)</div>
+        <div class="hud-item">Combo: <strong>${state.combo}x</strong> • Focus: <strong>${state.totalMins}m</strong></div>
+      `;
+
+      document.getElementById("level-label").textContent = `Level ${lvl} • ${rank}`;
+      document.getElementById("xp-progress-label").textContent = `${intoLvl} / 100 SP to next level`;
+      document.getElementById("xp-bar").style.width = `${pct}%`;
+
+      const qMinsStr = state.qMins >= 25 ? "✔" : `${state.qMins}/25m`;
+      const qCardsStr = state.qCards >= 10 ? "✔" : `${state.qCards}/10`;
+      const qBreaksStr = state.qBreaks >= 2 ? "✔" : `${state.qBreaks}/2`;
+      const chestStr = state.qClaimed ? "✔ Opened" : "Locked (40–80 SP)";
+      document.getElementById("quests-box").innerHTML = `
+        <div>• Focus 25m: <strong>${qMinsStr}</strong></div>
+        <div>• Review 10 cards: <strong>${qCardsStr}</strong></div>
+        <div>• 2 care breaks: <strong>${qBreaksStr}</strong></div>
+        <div>• Daily Chest: <strong>${chestStr}</strong></div>
+      `;
+
+      document.getElementById("tree-count").textContent = state.trees;
+      let gardenIcons = "";
+      const shown = Math.min(30, state.trees);
+      for (let i = 1; i <= shown; i++) {
+        gardenIcons += (i % 7 === 0) ? "🌸" : (i % 2 === 1 ? "🌳" : "🌲");
+      }
+      if (!gardenIcons) gardenIcons = "🌱 Complete a sprint to plant your first tree!";
+      if (state.trees > 30) gardenIcons += ` +${state.trees - 30} more`;
+      document.getElementById("garden-box").textContent = gardenIcons;
+
+      let nextM = "All milestones cleared. Legend!";
+      for (const m of [30, 60, 120, 300, 600, 1200, 3000]) {
+        if (state.totalMins < m) {
+          nextM = `Next milestone: ${m} focus mins (${m - state.totalMins}m to go)`;
+          break;
+        }
+      }
+      document.getElementById("milestone-text").textContent = nextM;
+
+      const eyeR = careRemainingMin("eyes");
+      const watR = careRemainingMin("water");
+      const movR = careRemainingMin("move");
+      document.getElementById("care-side-box").innerHTML = `
+        <div class="care-pill"><span>👀 Eyes</span><span class="${eyeR <= 0 ? "due-badge" : "ok-badge"}">${eyeR <= 0 ? "DUE NOW" : `in ${eyeR}m`}</span></div>
+        <div class="care-pill"><span>💧 Water</span><span class="${watR <= 0 ? "due-badge" : "ok-badge"}">${watR <= 0 ? "DUE NOW" : `in ${watR}m`}</span></div>
+        <div class="care-pill"><span>🧘 Move</span><span class="${movR <= 0 ? "due-badge" : "ok-badge"}">${movR <= 0 ? "DUE NOW" : `in ${movR}m`}</span></div>
+      `;
+
+      const badges = [];
+      if (state.sessions >= 1) badges.push("⭐ First Sparkle");
+      if (state.streak >= 3) badges.push("🔥 3-Day Warp");
+      if (state.streak >= 7) badges.push("👑 Fountain Hero");
+      if (state.totalMins >= 60) badges.push("🍅 Maxim Tomato");
+      if (state.cardsMastered >= 10) badges.push("🧠 Memory Star");
+      if (state.winsCleared >= 5) badges.push("🌈 Joy Collector");
+      if (state.breaksTaken >= 5) badges.push("💧 Care Bear");
+      if (state.trees >= 10) badges.push("🌳 Grove Keeper");
+      if (state.xp >= 500) badges.push("💎 500 Star Gems");
+
+      document.getElementById("badges-box").innerHTML = badges.length
+        ? badges.map((b) => `<span class="badge-chip">${escapeHtml(b)}</span>`).join("")
+        : `<span style="font-size:12px;color:var(--muted);">No badges yet — start a sprint or review a card!</span>`;
+
+      const gadgetNames = state.gadgets.map((g) => {
+        if (g === "turbo_warp") return "🚀 Turbo Warp";
+        if (g === "lucky_clover") return "🍀 Lucky Clover";
+        if (g === "sparkle_crown") return "👑 Sparkle Crown";
+        return g;
+      });
+      if (state.freezes > 0) gadgetNames.push(`🧊 Streak Freeze x${state.freezes}`);
+      document.getElementById("gadgets-box").textContent =
+        gadgetNames.length ? gadgetNames.join(" • ") : "No gadgets yet — open Shop!";
+    }
+
+    document.getElementById("cmd-form").addEventListener("submit", (e) => {
       e.preventDefault();
-      const val = inputEl.value;
-      inputEl.value = "";
-      runCommand(val);
+      const inp = document.getElementById("cmd-input");
+      runCommand(inp.value);
+      inp.value = "";
     });
 
-    print("Welcome to Dream Quest (web terminal edition for Vercel).");
-    look();
-    updateStatus();
+    document.getElementById("modal-backdrop").addEventListener("click", (e) => {
+      if (e.target.id === "modal-backdrop") closeModal();
+    });
+
+    renderAll();
+    logLine("Poyo! Welcome to Dream Quest v2 on Vercel.", "line-pink");
+    logLine('Try "sprint 15", "cards", "shop", "care", "friend", or type "help".', "line-dim");
   </script>
 </body>
 </html>
